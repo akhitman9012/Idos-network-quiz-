@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iDOS Network Quiz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .question {
+            display: none;
+        }
+        .question.active {
+            display: block;
+        }
+        .option {
+            display: block;
+            padding: 10px;
+            margin: 5px 0;
+            background: #e9ecef;
+            border-radius: 4px;
+        }
+        .option input {
+            width: auto;
+            margin-right: 10px;
+        }
+        #result {
+            display: none;
+        }
+        #start-form {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>iDOS Network Quiz</h1>
+        
+        <div id="start-form">
+            <h2>Enter Your Details to Start</h2>
+            <input type="text" id="name" placeholder="Your Name" required>
+            <input type="email" id="email" placeholder="Your Email" required>
+            <button onclick="startQuiz()">Start Quiz</button>
+        </div>
+        
+        <div id="quiz">
+            <div id="questions">
+                <!-- Questions will be populated here -->
+            </div>
+            <button id="next" onclick="nextQuestion()" style="display: none;">Next</button>
+            <button id="submit" onclick="submitQuiz()" style="display: none;">Submit Quiz</button>
+        </div>
+        
+        <div id="result">
+            <h2>Quiz Completed!</h2>
+            <p id="score"></p>
+            <p id="user-details"></p>
+            <button onclick="restartQuiz()">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "What is idOS primarily described as?",
+                options: ["A centralized database system", "An identity operating system for decentralized storage and access management", "A blockchain gaming platform", "A social media network"],
+                answer: 1
+            },
+            {
+                question: "What does idOS enable in the stablecoin economy?",
+                options: ["Portable identity", "Centralized banking", "NFT trading only", "Email verification"],
+                answer: 0
+            },
+            {
+                question: "How many main components does idOS comprise?",
+                options: ["One", "Two", "Three", "Four"],
+                answer: 1
+            },
+            {
+                question: "What is the idOS Storage Network?",
+                options: ["A L2 solution", "An L1 for private, self-sovereign data storage", "A payment gateway", "A wallet app"],
+                answer: 1
+            },
+            {
+                question: "Where will the idOS Economy Network be implemented?",
+                options: ["Ethereum mainnet", "Arbitrum Orbit chain", "Solana", "Bitcoin"],
+                answer: 1
+            },
+            {
+                question: "What is the purpose of the idOS Economy Network?",
+                options: ["To store data", "To meter usage of the Storage Network via smart contracts", "To mine coins", "To host websites"],
+                answer: 1
+            },
+            {
+                question: "Is idOS open-source and chain-agnostic?",
+                options: ["No", "Yes", "Only partially", "Only on Ethereum"],
+                answer: 1
+            },
+            {
+                question: "Who founded and funded idOS?",
+                options: ["A single company", "A consortium of ecosystems and industry players", "The government", "A university"],
+                answer: 1
+            },
+            {
+                question: "What does idOS support for wallet signatures?",
+                options: ["Only MetaMask", "All leading blockchain wallet signatures", "Only hardware wallets", "None"],
+                answer: 1
+            },
+            {
+                question: "Where is the live demo of idOS available?",
+                options: ["https://docs.idos.network/", "https://consumer-and-issuer-demo.playground.idos.network/", "https://github.com/idos", "https://twitter.com/idos"],
+                answer: 1
+            },
+            {
+                question: "What does the idOS demo showcase?",
+                options: ["NFT minting", "KYC reusability for a stablecoin neobank", "Gaming tutorials", "Social logins"],
+                answer: 1
+            },
+            {
+                question: "What products does the demo offer self-custodial banking and?",
+                options: ["Loans and insurance", "Card products", "Stocks and bonds", "Real estate"],
+                answer: 1
+            },
+            {
+                question: "What is the main thesis for idOS in the market focus?",
+                options: ["Solving scalability", "Solving KYC reusability for decentralized identity adoption", "Improving gas fees", "Building DeFi apps"],
+                answer: 1
+            },
+            {
+                question: "Since when has the idOS team worked on compliance, identity, and data storage in web3?",
+                options: ["2020", "2017", "2022", "2015"],
+                answer: 1
+            },
+            {
+                question: "What failure of web3 does idOS address?",
+                options: ["High transaction costs", "Giving users control over their identity and data", "Slow block times", "Lack of developers"],
+                answer: 1
+            },
+            {
+                question: "What is critical for decentralized identity adoption in onchain financial fintechs?",
+                options: ["Centralized servers", "KYC reusability", "Paper documents", "Phone calls"],
+                answer: 1
+            },
+            {
+                question: "What does idOS align in its design?",
+                options: ["Data privacy, financial regulation, and decentralized storage", "Only privacy and storage", "Regulation and centralization", "Only financial aspects"],
+                answer: 0
+            },
+            {
+                question: "What allows applications to interact with idOS?",
+                options: ["idOS CLI", "idOS SDK", "idOS Wallet", "idOS Browser"],
+                answer: 1
+            },
+            {
+                question: "What type of data storage does idOS enable users to share?",
+                options: ["Public unencrypted data", "Encrypted data with applications and businesses", "Only on-chain data", "Offline files"],
+                answer: 1
+            },
+            {
+                question: "What is idOS built for, in terms of compliance?",
+                options: ["Ignoring regulations", "Compliance, security, and user control", "Only security", "Only user control"],
+                answer: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userName = '';
+        let userEmail = '';
+        let answers = [];
+
+        function startQuiz() {
+            userName = document.getElementById('name').value.trim();
+            userEmail = document.getElementById('email').value.trim();
+            if (!userName || !userEmail) {
+                alert('Please enter your name and email.');
+                return;
+            }
+            document.getElementById('start-form').style.display = 'none';
+            document.getElementById('quiz').style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const questionsDiv = document.getElementById('questions');
+            questionsDiv.innerHTML = '';
+            const q = quizData[currentQuestion];
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question active';
+            questionDiv.innerHTML = `
+                <h3>Question ${currentQuestion + 1}: ${q.question}</h3>
+                ${q.options.map((opt, i) => `
+                    <label class="option">
+                        <input type="radio" name="q${currentQuestion}" value="${i}">
+                        ${opt}
+                    </label>
+                `).join('')}
+            `;
+            questionsDiv.appendChild(questionDiv);
+            document.getElementById('next').style.display = currentQuestion < quizData.length - 1 ? 'block' : 'none';
+            document.getElementById('submit').style.display = currentQuestion === quizData.length - 1 ? 'block' : 'none';
+        }
+
+        function nextQuestion() {
+            const selected = document.querySelector(`input[name="q${currentQuestion}"]:checked`);
+            if (!selected) {
+                alert('Please select an answer.');
+                return;
+            }
+            answers[currentQuestion] = parseInt(selected.value);
+            currentQuestion++;
+            showQuestion();
+        }
+
+        function submitQuiz() {
+            const selected = document.querySelector(`input[name="q${currentQuestion}"]:checked`);
+            if (!selected) {
+                alert('Please select an answer.');
+                return;
+            }
+            answers[currentQuestion] = parseInt(selected.value);
+            for (let i = 0; i < quizData.length; i++) {
+                if (answers[i] === quizData[i].answer) {
+                    score++;
+                }
+            }
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('score').innerHTML = `Your Score: ${score}/${quizData.length} (${Math.round((score / quizData.length) * 100)}%)`;
+            document.getElementById('user-details').innerHTML = `Name: ${userName}<br>Email: ${userEmail}`;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answers = [];
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('start-form').style.display = 'block';
+            document.getElementById('name').value = '';
+            document.getElementById('email').value = '';
+        }
+    </script>
+</body>
+</html>
